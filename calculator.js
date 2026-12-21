@@ -62,7 +62,8 @@ class Calculator {
 	evaluateExpression(text, vars = this.vars, ans = this.ans) {
 		const parser = new Parser(new Lexer(text));
 		const ast = parser.parse();
-		return this.evaluateAST(ast, vars, ans);
+		this.ans = this.evaluateAST(ast, vars, ans);
+		return this.ans;
 	}
 	
 	setVariable(varName, value) {
@@ -218,7 +219,7 @@ class Complex {
 			const places = digits - 1 - Math.floor(Math.log10(Math.abs(value)));
 			const factor = 10 ** places;
 
-			return places >= 0 ? Math.round(value * factor) / factor : Math.round(value / (10 ** -places));
+			return places >= 0 ? Math.round(value * factor) / factor : Math.round(value / (10 ** -places)) * (10 ** -places);
 		}
 	}
 }
