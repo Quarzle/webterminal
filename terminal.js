@@ -4,6 +4,13 @@ class TerminalWindow {
 		this.surface = terminalElement;
 		this.cursor = { x: 0, y: 0 };
 		this.syncCursor();
+
+		this.prompt = "=> ";
+		this.input = "";
+		this.inputCursor = 0;
+		this.history = [];
+		this.historyIndex = 0;
+		this.cursorVisible = true;
 	}
 
 	// Places the cursor at the end of the text
@@ -77,7 +84,7 @@ class TerminalWindow {
 		if (lines.length <= y) {
 			return;
 		}
-		const line = lines[y]
+		const line = lines[y];
 		lines[y] = line.slice(0, x-1) + line.slice(x);
 		this.text = lines.join("\n");
 	}
@@ -85,9 +92,18 @@ class TerminalWindow {
 	clearScreen() {
 		this.text = "";
 		this.syncCursor();
+		this.updateDisplay();
 	}
 
 	updateDisplay() {
-		this.surface.textContent = this.text;
+		const beforeCursor = this.input.slice(0, this.inputCursor);
+		const afterCursor = this.input.slice(this.inputCursor);
+		
+		if (this.cursorVisible) {
+			this.surface.textContent =  this.text + this.prompt + beforeCursor + "█" + afterCursor.slice(1);
+		} else {
+			this.surface.textContent =  this.text + this.prompt + beforeCursor + afterCursor;
+		}
+		
 	}
 }

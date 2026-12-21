@@ -1,59 +1,143 @@
+const terminal = new TerminalWindow(
+	document.getElementById("TerminalSurface"),
+	""
+);
 
-const terminal = new TerminalWindow(document.getElementById("TerminalSurface"), document.getElementById("TerminalSurface").textContent);
+const calculator = new Calculator();
 
 terminal.printL("Welcome to the Web Terminal!");
-terminal.printL("Type 'help' for a list of commands.");
-terminal.insertText("=> ", 0, 4);
-terminal.updateDisplay();
-terminal.syncCursor();
+terminal.printL("Type 'help' for a list of commands. \n");
 
-let tickCounter = 0;
 
-setInterval(() => {
-	// terminal.clearScreen();
-	tickCounter += 1;
-	let cursorBlinking = (Math.sin(tickCounter/10) >= 0) ? true : false;
-	// terminal.printL("1");
-	terminal.updateDisplay();
-	
+function tokenize(input) {
+	const tokens = [];
+	const pattern = /"([^"]*)"|'([^']*)'|(\S+)/g;
 
-	if (cursorBlinking) {
-		terminal.overlayText("█", terminal.cursor.x, terminal.cursor.y);
+	for (const match of input.matchAll(pattern)) {
+		tokens.push(match[1] ?? match[2] ?? match[3]);
 	}
 
-}, 16);
+	return tokens;
+}
 
-document.addEventListener("keypress", e => {
-	if (e.key == "Enter") {
-		terminal.clearScreen();
+
+terminal.onCommand = command => {
+	const [name = "", ...args] = tokenize(command);
+
+	switch (name) {
+		case "help": {
+			const commands = {
+				"help": { usage: "", description: "provides a list of commands and how to use them" },
+				"clear": { usage: "", description: "clears the terminal" },
+				"eval": { usage: "'<expression>'", description: "evaluates the expression and returns the result" },
+			}
+
+			terminal.printL("Available commands:");
+			for (const key in commands) {
+				terminal.printL(`    ${key} ${commands[key].usage} : ${commands[key].description}`)
+			}
+			break;
+		}
+		case "clear": {
+			terminal.clearScreen();
+			break;
+		}
+		case "eval":
+		case "evaluate": {
+			if (args.length != 1) {
+				terminal.printL("This command requires exactly 1 argument");
+				break;
+			}
+			const ans = calculator.evaluateExpression(args[0]);
+			terminal.printL(ans.format());
+			break;
+		}
+		default: {
+			if (name !== "") {
+				terminal.printL(`Unknown command: ${name}`);
+			}
+		}
+	}
+};
+
+
+document.addEventListener("keydown", e => {
+	if (e.key === "Enter") {
+		e.preventDefault();
+
+		const command = terminal.input;
+		terminal.text += terminal.prompt + command + "\n";
+
+		if (command.trim()) {
+			terminal.history.push(command);
+		}
+
+		terminal.input = "";
+		terminal.inputCursor = 0;
+		terminal.historyIndex = terminal.history.length;
+
+		terminal.onCommand?.(command.trim());
+		terminal.updateDisplay();
 		return;
 	}
 
-	terminal.insertText(e.key, terminal.cursor.x, terminal.cursor.y);
-	terminal.cursor.x += 1;
-})
+	if (e.key === "Backspace") {
+		e.preventDefault();
+		if (terminal.inputCursor > 0) {
+			terminal.input =
+				terminal.input.slice(0, terminal.inputCursor - 1) +
+				terminal.input.slice(terminal.inputCursor);
+			terminal.inputCursor--;
+		}
+	} else if (e.key === "Delete") {
+		e.preventDefault();
+		terminal.input =
+			terminal.input.slice(0, terminal.inputCursor) +
+			terminal.input.slice(terminal.inputCursor + 1);
+	} else if (e.key === "ArrowLeft") {
+		e.preventDefault();
+		terminal.inputCursor = Math.max(0, terminal.inputCursor - 1);
+	} else if (e.key === "ArrowRight") {
+		e.preventDefault();
+		terminal.inputCursor = Math.min(
+			terminal.input.length,
+			terminal.inputCursor + 1
+		);
+	} else if (e.key === "ArrowUp") {
+		e.preventDefault();
+		if (terminal.historyIndex > 0) {
+			terminal.historyIndex--;
+			terminal.input = terminal.history[terminal.historyIndex];
+			terminal.inputCursor = terminal.input.length;
+		}
+	} else if (e.key === "ArrowDown") {
+		e.preventDefault();
+		if (terminal.historyIndex < terminal.history.length) {
+			terminal.historyIndex++;
+			terminal.input =
+				terminal.historyIndex === terminal.history.length
+					? ""
+					: terminal.history[terminal.historyIndex];
+			terminal.inputCursor = terminal.input.length;
+		}
+	} else if (
+		e.key.length === 1 &&
+		!e.ctrlKey &&
+		!e.metaKey &&
+		!e.altKey
+	) {
+		e.preventDefault();
+		terminal.input =
+			terminal.input.slice(0, terminal.inputCursor) +
+			e.key +
+			terminal.input.slice(terminal.inputCursor);
+		terminal.inputCursor++;
+	}
 
-document.addEventListener("keydown", e => { 
-	if (e.key == "ArrowLeft") {
-		terminal.cursor.x -= 1;
-		tickCounter = 0;
-	}
-	if (e.key == "ArrowRight") {
-		terminal.cursor.x += 1;
-		tickCounter = 0;
-	}
-	if (e.key == "ArrowUp") {
-		terminal.cursor.y -= 1;
-		tickCounter = 0;
-	}
-	if (e.key == "ArrowDown") {
-		terminal.cursor.y += 1;
-		tickCounter = 0;
-	}
+	terminal.updateDisplay();
+});
 
-	if (e.key == "Backspace") {
-		terminal.delete(terminal.cursor.x, terminal.cursor.y);
-		terminal.cursor.x -= 1;
-		tickCounter = 0;
-	}
-})
+setInterval(() => {
+	terminal.cursorVisible = !terminal.cursorVisible;
+	terminal.updateDisplay();
+}, 500);
