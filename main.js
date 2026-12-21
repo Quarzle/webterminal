@@ -33,11 +33,11 @@ terminal.onCommand = command => {
 			const commands = {
 				"help": { usage: "", description: "provides a list of commands and how to use them" },
 				"clear": { usage: "", description: "clears the terminal" },
-				"prompt": { usage: "new_prompt", description: "replaces the prompter with new_prompt (initially => )" },
-				"font_size": { usage: "size", description: "sets the font size to size pixels" },
-				"eval": { usage: "expression", description: "evaluates the expression and returns the result" },
+				"prompt": { usage: "<new_prompt>", description: "replaces the prompter with new_prompt (initially => )" },
+				"font_size": { usage: "<size>", description: "sets the font size to size pixels" },
+				"eval": { usage: "<expression>", description: "evaluates the expression and returns the result" },
 				"date": { usage: "", description: "prints the current date and time" },
-				"random": { usage: "min max", description: "prints a random int between min and max inclusive" },
+				"random": { usage: "<min> <max>", description: "prints a random int between min and max inclusive" },
 				"history": { usage: "[limit]", description: "prints the history of executed commands, up to the optional limit" },
 			}
 
