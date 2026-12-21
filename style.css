@@ -11,4 +11,7 @@ body {
 	width: 100vw;
 	font-family: monospace;
 	user-select: none;
+	font-weight: 500;
+	line-height: 1rem;
+	font-size: 1rem;
 }
