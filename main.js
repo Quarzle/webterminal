@@ -37,6 +37,7 @@ terminal.onCommand = command => {
 				"font_size": { usage: "<size>", description: "sets the font size to size pixels" },
 				"eval": { usage: "<expression>", description: "evaluates the expression and returns the result" },
 				"date": { usage: "", description: "prints the current date and time" },
+				"define": { usage: "<word>", description: "searches dictionaryapi.dev for a definition of the word" },
 				"random": { usage: "<min> <max>", description: "prints a random int between min and max inclusive" },
 				"history": { usage: "[limit]", description: "prints the history of executed commands, up to the optional limit" },
 			}
@@ -123,6 +124,15 @@ terminal.onCommand = command => {
 				terminal.printL(number);
 			} else {
 				terminal.print("This command requires two arguments");
+			}
+			break;
+		}
+		case "define": {
+			if (args.length > 0) {
+				findWord(args[0]);
+				terminal.printL("Searching for word...")
+			} else {
+				terminal.print("This command requires an argument");
 			}
 			break;
 		}
