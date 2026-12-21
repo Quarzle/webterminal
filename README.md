@@ -1,0 +1,3 @@
+<h1>Web terminal</h1>
+<p>This is a basic terminal-like interface designed to run in a browser. It has various available commands, the full list can be seen using the help command. A keyboard is required to use this website.</p>
+<p>This website links to external apis for fetching word definitions and cat facts, and also uses the complex number calculator designed here: [Calculator repository](https://github.com/Quarzle/Browser-Calculator) </p>
