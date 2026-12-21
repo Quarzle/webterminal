@@ -38,3 +38,25 @@ function findWord(word) {
 			terminal.printL(e.message);
 		});
 }
+
+
+function findCatFact() {
+	const pre = "Did you know: ";
+	fetch(`https://catfact.ninja/fact?max_length=${terminal.getSize().width - pre.length}`)
+		.then(response => {
+			if (!response.ok) {
+				throw new Error("Couldn't get a fact :(");
+			}
+			return response.json();
+		})
+		.then(data => {
+			const fact = data.fact;
+			if (fact == undefined) {
+				throw new Error("No fact could fit")
+			}
+			terminal.deleteLine(-1);
+			terminal.printL(`\n${pre}${fact}`);
+		}).catch(e => {
+			terminal.printL(e.message);
+		});
+}

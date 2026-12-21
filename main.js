@@ -31,13 +31,14 @@ terminal.onCommand = command => {
 	switch (name) {
 		case "help": {
 			const commands = {
-				"help": { usage: "", description: "provides a list of commands and how to use them" },
+				"help": { usage: "[command]", description: "provides a list of commands and how to use them" },
 				"clear": { usage: "", description: "clears the terminal" },
 				"prompt": { usage: "<new_prompt>", description: "replaces the prompter with new_prompt (initially => )" },
 				"font_size": { usage: "<size>", description: "sets the font size to size pixels" },
 				"eval": { usage: "<expression>", description: "evaluates the expression and returns the result" },
 				"date": { usage: "", description: "prints the current date and time" },
 				"define": { usage: "<word>", description: "searches dictionaryapi.dev for a definition of the word" },
+				"cat_fact": { usage: "", description: "searches catfact.ninja for a random cat fact" },
 				"random": { usage: "<min> <max>", description: "prints a random int between min and max inclusive" },
 				"history": { usage: "[limit]", description: "prints the history of executed commands, up to the optional limit" },
 			}
@@ -130,10 +131,16 @@ terminal.onCommand = command => {
 		case "define": {
 			if (args.length > 0) {
 				findWord(args[0]);
-				terminal.printL("Searching for word...")
+				terminal.printL("Searching for word...");
 			} else {
 				terminal.print("This command requires an argument");
 			}
+			break;
+		}
+		case "cat_fact": {
+			findCatFact();
+			terminal.printL("Searching for a fact...");
+			
 			break;
 		}
 		default: {
