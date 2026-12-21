@@ -92,10 +92,10 @@ class TerminalWindow {
 	clearScreen() {
 		this.text = "";
 		this.syncCursor();
-		this.updateDisplay();
+		this.updateDisplay(false);
 	}
 
-	updateDisplay() {
+	updateDisplay(moveToNewPosition = true) {
 		const beforeCursor = this.input.slice(0, this.inputCursor);
 		const afterCursor = this.input.slice(this.inputCursor);
 		
@@ -105,5 +105,8 @@ class TerminalWindow {
 			this.surface.textContent =  this.text + this.prompt + beforeCursor + afterCursor;
 		}
 		
+		if (moveToNewPosition) {
+			this.surface.scrollTop = this.surface.scrollHeight;
+		}
 	}
 }

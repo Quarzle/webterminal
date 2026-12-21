@@ -33,8 +33,11 @@ terminal.onCommand = command => {
 			const commands = {
 				"help": { usage: "", description: "provides a list of commands and how to use them" },
 				"clear": { usage: "", description: "clears the terminal" },
+				"prompt": { usage: "new_prompt", description: "replaces the prompter with new_prompt (initially => )" },
+				"font_size": { usage: "size", description: "sets the font size to size pixels" },
 				"eval": { usage: "expression", description: "evaluates the expression and returns the result" },
 				"date": { usage: "", description: "prints the current date and time" },
+				"random": { usage: "min max", description: "prints a random int between min and max inclusive" },
 				"history": { usage: "[limit]", description: "prints the history of executed commands, up to the optional limit" },
 			}
 
@@ -86,13 +89,40 @@ terminal.onCommand = command => {
 					if (i > args[0]) {
 						return;
 					}
-					terminal.printL(command)
+					terminal.printL(command);
 				});
 			} else {
 				// Slice excludes the current command
 				terminal.history.slice(1).forEach(command => {
-					terminal.printL(command)
+					terminal.printL(command);
 				});
+			}
+			break;
+		}
+		case "prompt": {
+			if (args.length > 0) {
+				terminal.prompt = args.join("");
+			} else {
+				terminal.print("This command requires an argument");
+			}
+			break;
+		}
+		case "font_size": {
+			if (args.length > 0) {
+				terminal.surface.style.fontSize = args[0]+"px";
+				terminal.surface.style.lineHeight = args[0]+"px";
+				terminal.updateDisplay();
+			} else {
+				terminal.print("This command requires an argument");
+			}
+			break;
+		}
+		case "random": {
+			if (args.length > 1) {
+				const number = randInt(Number(args[0]), Number(args[1]));
+				terminal.printL(number);
+			} else {
+				terminal.print("This command requires two arguments");
 			}
 			break;
 		}
@@ -183,5 +213,12 @@ document.addEventListener("keydown", e => {
 
 setInterval(() => {
 	terminal.cursorVisible = !terminal.cursorVisible;
-	terminal.updateDisplay();
+	terminal.updateDisplay(false);
 }, 500);
+
+
+function randInt(min, max) {
+	min = Math.ceil(min);
+	max = Math.floor(max);
+	return Math.floor(Math.random() * (max - min + 1)) + min;
+}
