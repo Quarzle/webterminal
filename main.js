@@ -33,17 +33,27 @@ document.addEventListener("keypress", e => {
 	terminal.cursor.x += 1;
 })
 
-document.addEventListener("keydown", e => {
+document.addEventListener("keydown", e => { 
 	if (e.key == "ArrowLeft") {
 		terminal.cursor.x -= 1;
+		tickCounter = 0;
 	}
 	if (e.key == "ArrowRight") {
-			terminal.cursor.x += 1;
+		terminal.cursor.x += 1;
+		tickCounter = 0;
 	}
 	if (e.key == "ArrowUp") {
-			terminal.cursor.y -= 1;
+		terminal.cursor.y -= 1;
+		tickCounter = 0;
 	}
 	if (e.key == "ArrowDown") {
-			terminal.cursor.y += 1;
+		terminal.cursor.y += 1;
+		tickCounter = 0;
+	}
+
+	if (e.key == "Backspace") {
+		terminal.delete(terminal.cursor.x, terminal.cursor.y);
+		terminal.cursor.x -= 1;
+		tickCounter = 0;
 	}
 })

@@ -69,6 +69,19 @@ class TerminalWindow {
 		this.surface.textContent = lines.join("\n");
 	}
 
+	delete(x, y) {
+		if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0) {
+			throw new RangeError(`overlayText: invalid deletion position x=${x}, y=${y}`);
+		}
+		const lines = this.text.split("\n");
+		if (lines.length <= y) {
+			return;
+		}
+		const line = lines[y]
+		lines[y] = line.slice(0, x-1) + line.slice(x);
+		this.text = lines.join("\n");
+	}
+
 	clearScreen() {
 		this.text = "";
 		this.syncCursor();
